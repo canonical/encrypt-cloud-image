@@ -78,12 +78,21 @@ cloud-localds seed.img user-data.yaml
 
 ## Boot the image in QEMU
 
+QEMU uses a local `OVMF_VARS_4M.ms.fd` copy of the UEFI variables:
+
+- for an image provisioned for [CVM with FDE](../how-to/encrypt-only.md), use the copy that
+  `uefi-config.json` was generated from. Don't overwrite it with a fresh copy, otherwise the FDE key
+  can't be unsealed.
+- for an [integrity-only image](../how-to/integrity-only.md), create the copy now:
+
+  ```bash
+  cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd .
+  ```
+
 Finally the customized image can be booted in QEMU with something like:
 
 ```bash
 format="${FORMAT:-$(qemu-img info --output=json input.vhd | jq -r .format)}"
-
-cp /usr/share/OVMF/OVMF_VARS_4M.fd .
 
 qemu-system-x86_64 -cpu host \
                    -machine type=q35,accel=kvm \
